@@ -53,11 +53,23 @@ The execution role's permissions boundary also allowed the exact S3 read. With t
 
 The successful episode took four model decisions and one evidence-tool call. Its 16-event journal recorded the evidence references, the revision, and the conclusion. I could replay that record and check what the investigator had actually done before deciding whether to proceed.
 
+### Final episode outcome
+
+With its `allow` prediction on record, the agent ended the read-only investigation with this response.
+
+```json
+{
+  "kind": "conclude",
+  "reason": "The hypothesis has been supported by the evidence and no further observations are available. The conclusion is based on the current evidence and assumptions.",
+  "outcome": "completed"
+}
+```
+
 ## One approved check on AWS
 
 The episode ended with the prediction frozen. I approved a single invocation tied to the prediction's digest. That made the approval specific to the conclusion I had reviewed.
 
-A session under a separate verifier role invoked the Lambda once. That role's policy granted invocation of the lab function. Inside the handler, the Lambda's execution role made the fixed S3 request. The read succeeded, and the verifier recorded the Lambda and S3 request IDs. The sampled configuration matched the frozen snapshot before and after the invocation.
+A session under a separate verifier role invoked the Lambda once. That role's policy granted invocation of the lab function. Inside the handler, the Lambda's execution role made the fixed S3 request. The verifier recorded `allow`, matching the frozen prediction, and saved the Lambda and S3 request IDs. The sampled configuration matched the frozen snapshot before and after the invocation.
 
 One controlled allow case gives me a baseline. Next I want to test a case with an applicable deny and one where the outcome depends on the request context.
 
