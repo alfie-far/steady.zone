@@ -12,9 +12,9 @@ tags:
 description: An investigator predicted whether a Lambda could read a private S3 object. I froze the prediction, approved one invocation, and checked the result against AWS.
 ---
 
-Could a particular Lambda function read one object in a private S3 bucket? I asked an AI investigator to work it out from the deployed configuration. Once it had a prediction on record, I approved one invocation to test it. The model predicted allow. The Lambda ran, and S3 allowed the read.
+I had the investigator’s prediction before the Lambda ran. It expected the function to read one object in a private S3 bucket. I froze that prediction and approved a single invocation by a separate verifier. S3 allowed the read.
 
-In an earlier post, I sketched a DevOps workflow that moves from workload observations to analysis and then to a response defined in a runbook. This experiment zooms in on that last transition. What evidence should an investigator show before an operator approves a specific action? [AI-assisted DevOps](https://steady.zone/posts/dev-ops-ai-assisted-process/)
+In an earlier post, I sketched how DevOps teams might turn workload observations into action. This experiment picks up at the moment someone has to decide whether to act. What evidence should I be able to inspect before I give the go-ahead? [AI-assisted DevOps](https://steady.zone/posts/dev-ops-ai-assisted-process/)
 
 ## Table of contents
 
@@ -59,8 +59,8 @@ The episode ended with the prediction frozen. I approved a single invocation tie
 
 A session under a separate verifier role invoked the Lambda once. That role's policy granted invocation of the lab function. Inside the handler, the Lambda's execution role made the fixed S3 request. The read succeeded, and the verifier recorded the Lambda and S3 request IDs. The sampled configuration matched the frozen snapshot before and after the invocation.
 
-The experiment established agreement between the prediction and AWS on one controlled allow case. The two rejected responses are part of that result. They show why I wanted the workflow to enforce evidence citations and decision states even when the model's explanation sounded reasonable.
+One controlled allow case gives me a baseline. Next I want to test a case with an applicable deny and one where the outcome depends on the request context.
 
-I want the workflow to make a wrong prediction just as traceable as a right one. A case with an applicable deny and a case that turns on the request context would test that under different conditions.
+The next useful result may be a disagreement. If the investigator and AWS disagree, I want to be able to follow it from the policies the model cited, through the prediction I approved for testing, to the response AWS returned.
 
 The source and run instructions are in the investigation package. [AttackYourself on GitHub](https://github.com/alfie-far/AttackYourself) · [Investigation package at the deployed revision](https://github.com/alfie-far/AttackYourself/tree/4c36cb1c1a0c7cb82ede579b8aff1e8d96cfb77d/AttackYourself/packages/investigation)
